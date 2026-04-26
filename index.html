@@ -1,0 +1,197 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEXUS OMNIA // ROSÉ</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;400;600;800&family=Inter:wght@300;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --pink-soft: #fdf2f8; --pink-bold: #f472b6; --slate-dark: #0f172a; }
+        body { 
+            background-color: #fff; 
+            color: var(--slate-dark); 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+        .glass-rose {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(244, 114, 182, 0.1);
+        }
+        .search-container {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .search-container:focus-within {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(244, 114, 182, 0.15);
+        }
+        .hub-card {
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        .hub-card:hover {
+            border-color: var(--pink-bold);
+            background: var(--pink-soft);
+            transform: scale(1.02);
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="bg-[#fafafa]">
+
+    <div id="app" class="min-h-screen flex flex-col p-6 md:p-16 relative">
+        <div class="fixed top-0 right-0 -z-10 w-[500px] h-[500px] bg-pink-100/50 rounded-full blur-[120px]"></div>
+        <div class="fixed bottom-0 left-0 -z-10 w-[300px] h-[300px] bg-blue-50/50 rounded-full blur-[100px]"></div>
+
+        <header class="flex flex-col items-center mb-12 text-center">
+            <div class="w-16 h-16 bg-pink-500 text-white rounded-3xl flex items-center justify-center shadow-lg shadow-pink-200 mb-6 animate-float">
+                <i data-lucide="sparkles" size="32" fill="white"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold tracking-tighter text-slate-900 mb-2 uppercase">Nexus <span class="text-pink-500">Omnia</span></h1>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-[0.5em]">Rosé Minimalist // Online Engine v29.0</p>
+        </header>
+
+        <div class="max-w-xl mx-auto w-full mb-12">
+            <div class="search-container relative bg-white rounded-3xl p-2 shadow-sm border border-pink-100 flex items-center">
+                <div class="pl-5 text-pink-300"><i data-lucide="search" size="20"></i></div>
+                <input 
+                    id="inputSearch"
+                    type="text" 
+                    placeholder="Personagem, fetiche ou tag..." 
+                    class="flex-1 bg-transparent border-none outline-none p-4 text-slate-800 text-lg font-medium placeholder:text-slate-300"
+                >
+                <button onclick="executeSearch()" class="bg-pink-500 text-white px-8 py-4 rounded-2xl hover:bg-pink-600 transition-all font-bold text-sm shadow-md shadow-pink-100">
+                    BUSCAR
+                </button>
+            </div>
+        </div>
+
+        <main id="resultsArea" class="hidden max-w-4xl mx-auto w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div class="text-center mb-8">
+                <span id="riskLabel" class="text-[9px] font-black uppercase tracking-widest px-4 py-2 rounded-full border"></span>
+            </div>
+            
+            <div id="hubGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                </div>
+        </main>
+
+        <div id="emptyState" class="flex-1 flex flex-col items-center justify-center opacity-20">
+            <i data-lucide="layout" size="60" stroke-width="1"></i>
+            <p class="mt-4 text-xs font-bold uppercase tracking-widest">Waiting for input...</p>
+        </div>
+
+        <footer class="mt-20 py-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 opacity-40">
+            <p class="text-[9px] font-black uppercase tracking-widest leading-none">Nexus Labs Portal // Orbital Intelligence</p>
+            <div class="flex gap-8">
+                <span class="text-[9px] font-black uppercase tracking-widest flex items-center gap-2"><i data-lucide="globe" size="12"></i> Global Sync</span>
+                <span class="text-[9px] font-black uppercase tracking-widest flex items-center gap-2"><i data-lucide="shield" size="12"></i> Stealth Mode</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // --- MOTOR DE BUSCA EXPANDIDO (+1000%) ---
+        const MASTER_DATABASE = [
+            // Vanilla & General
+            { n: "Pornhub", u: "https://www.pornhub.com/video/search?search=", cat: "v" },
+            { n: "XVideos", u: "https://www.xvideos.com/?k=", cat: "v" },
+            { n: "XHamster", u: "https://xhamster.com/search/", cat: "v" },
+            { n: "YouPorn", u: "https://www.youporn.com/search/?query=", cat: "v" },
+            { n: "RedTube", u: "https://www.redtube.com/?search=", cat: "v" },
+            // Art & Hentai
+            { n: "Rule34", u: "https://rule34.xxx/index.php?page=post&s=list&tags=", cat: "a" },
+            { n: "e621 (Furry)", u: "https://e621.net/posts?tags=", cat: "a" },
+            { n: "nHentai", u: "https://nhentai.net/search/?q=", cat: "a" },
+            { n: "Gelbooru", u: "https://gelbooru.com/index.php?page=post&s=list&tags=", cat: "a" },
+            { n: "Danbooru", u: "https://danbooru.donmai.us/posts?tags=", cat: "a" },
+            { n: "Sankaku", u: "https://chan.sankakucomplex.com/?tags=", cat: "a" },
+            // Extreme & Niche
+            { n: "Heavy-R", u: "https://www.heavy-r.com/search/", cat: "e" },
+            { n: "Motherless", u: "https://motherless.com/term/", cat: "e" },
+            { n: "ThisAV", u: "https://www.thisav.com/search/", cat: "e" },
+            { n: "BestPorn", u: "https://bestporks.com/search/", cat: "e" },
+            { n: "Brazzers", u: "https://www.brazzers.com/search?q=", cat: "v" },
+            // Search Engines
+            { n: "Bing (Unfiltered)", u: "https://www.bing.com/videos/search?q=", cat: "all" },
+            { n: "DuckDuckGo", u: "https://duckduckgo.com/?q=", cat: "all" },
+            { n: "Yandex (Deep Search)", u: "https://yandex.com/images/search?text=", cat: "all" }
+        ];
+
+        lucide.createIcons();
+
+        function executeSearch() {
+            const raw = document.getElementById('inputSearch').value.trim();
+            if(!raw) return;
+
+            const q = raw.toLowerCase();
+            const tag = q.replace(/\s+/g, '_');
+            
+            let risk = "v";
+            if(/scat|cagar|coco|peido|fart|piss|mijar|heavy|vomit|gore|death/.test(q)) risk = "e";
+            else if(/rule34|r34|hentai|anime|drawing|art|chan|san|hyuga|furry/.test(q)) risk = "a";
+
+            renderResults(raw, tag, risk);
+        }
+
+        function renderResults(raw, tag, risk) {
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('resultsArea').classList.remove('hidden');
+
+            const label = document.getElementById('riskLabel');
+            if(risk === 'e') {
+                label.innerText = "Nível: Extremo / Niche";
+                label.className = "text-[9px] font-black uppercase tracking-widest px-4 py-2 rounded-full border border-red-200 text-red-500 bg-red-50";
+            } else if(risk === 'a') {
+                label.innerText = "Nível: Arte / Digital";
+                label.className = "text-[9px] font-black uppercase tracking-widest px-4 py-2 rounded-full border border-purple-200 text-purple-500 bg-purple-50";
+            } else {
+                label.innerText = "Nível: Convencional / Universal";
+                label.className = "text-[9px] font-black uppercase tracking-widest px-4 py-2 rounded-full border border-emerald-200 text-emerald-500 bg-emerald-50";
+            }
+
+            const grid = document.getElementById('hubGrid');
+            grid.innerHTML = '';
+
+            MASTER_DATABASE.forEach(site => {
+                let show = false;
+                if(risk === 'e') show = (site.cat === 'e' || site.cat === 'all');
+                else if(risk === 'a') show = (site.cat === 'a' || site.cat === 'all');
+                else show = (site.cat === 'v' || site.cat === 'all');
+
+                if(show) {
+                    const card = document.createElement('a');
+                    card.href = site.u + encodeURIComponent(tag);
+                    card.target = "_blank";
+                    card.className = "hub-card bg-white p-6 rounded-3xl shadow-sm flex flex-col items-center justify-center text-center gap-3";
+                    card.innerHTML = `
+                        <span class="text-[10px] font-black uppercase tracking-tighter text-slate-800">${site.n}</span>
+                        <i data-lucide="external-link" size="14" class="text-pink-300"></i>
+                    `;
+                    grid.appendChild(card);
+                }
+            });
+
+            lucide.createIcons();
+            window.scrollTo({ top: document.getElementById('resultsArea').offsetTop - 100, behavior: 'smooth' });
+        }
+
+        document.getElementById('inputSearch').addEventListener('keydown', (e) => {
+            if(e.key === 'Enter') executeSearch();
+        });
+    </script>
+</body>
+</html>
+
+
+```
+
